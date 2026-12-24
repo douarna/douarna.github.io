@@ -1262,7 +1262,7 @@ document.addEventListener('click', e => {
   else if (e.target.closest('[data-store]')) openStore(e.target.closest('[data-store]').dataset.store);
   else if (e.target.closest('[data-addopen]')) { document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); showModal('#addModal'); }
   else if (e.target.closest('[data-openstore]')) { document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden')); showModal('#storeModal'); if (e.target.closest('[data-design]')) { const r = document.querySelector('#designOpts input[value="start"]'); if (r) r.checked = true; } }
-  else if (e.target.closest('#detailSheet .card')) openDetail(e.target.closest('.card').dataset.id);
+  else if (e.target.closest('#detailSheet .card, #storePage .card')) openDetail(e.target.closest('.card').dataset.id);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const ms = [...document.querySelectorAll('.modal:not(.hidden)')]; if (ms.length) hideModal(ms[ms.length - 1]); } });
 
