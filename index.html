@@ -413,6 +413,27 @@
     .sp-actions .btn { flex: 1 1 auto; justify-content: center; }
     .sp-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   }
+
+  /* ===== صفحة المنتج الكاملة ===== */
+  #detailModal.full { top: var(--hdr, 60px); background: var(--sand); padding: 0; display: block; overflow-y: auto; z-index: 19; }
+  #detailModal.full .sheet { max-width: 1240px; max-height: none; overflow: visible; border-radius: 0; margin: 0 auto; padding: 0 0 48px; background: transparent;
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 32px; align-items: start; }
+  #detailModal.full .sheet-head { grid-column: 1 / -1; grid-row: 1; padding: 16px 20px; border-bottom: 0; background: var(--sand); }
+  #detailModal.full .sheet-head h2 { font-size: 16px; color: var(--muted); font-weight: 700; }
+  #detailModal.full .gallery { grid-column: 1; grid-row: 2; margin-inline-start: 20px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+  #detailModal.full .gallery .slide { aspect-ratio: 1 / 1; }
+  #detailModal.full .dots { grid-column: 1; grid-row: 3; }
+  #detailModal.full .pad { grid-column: 2; grid-row: 2 / span 3; padding: 0 0 0 0; margin-inline-end: 20px; }
+  #detailModal.full .d-title { font-size: clamp(24px, 2.6vw, 34px); margin-top: 0; }
+  #detailModal.full .d-price { font-size: 26px; }
+  .x.back { width: auto; height: 40px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--olive-dark); order: -1; cursor: pointer; font-family: inherit; }
+  @media (max-width: 900px) {
+    #detailModal.full .sheet { display: block; }
+    #detailModal.full .gallery { margin: 0; border-radius: 0; box-shadow: none; }
+    #detailModal.full .gallery .slide { aspect-ratio: 4 / 3; }
+    #detailModal.full .pad { margin: 0; padding: 16px; }
+    #detailModal.full .sheet-head { position: sticky; top: 0; padding: 10px 14px; }
+  }
 </style>
 </head>
 <body>
@@ -1227,8 +1248,13 @@ function openDetail(id) {
         '<button class="btn btn-olive btn-block" type="submit">' + esc(t('sendReview')) + '</button></form>' +
       '</div>' +
     '</div>';
+  const dm = $('#detailModal');
+  dm.classList.add('full');
+  dm.style.setProperty('--hdr', ((document.querySelector('header.top') || {}).offsetHeight || 60) + 'px');
+  const xb = $('#detailSheet .sheet-head .x');
+  if (xb) { xb.classList.add('back'); xb.textContent = (S.lang === 'ar' ? '→ ' : '← ') + ({ ar: 'رجوع', fr: 'Retour', en: 'Back' }[S.lang] || 'رجوع'); }
   showModal('#detailModal');
-  $('#detailSheet').scrollTop = 0;
+  dm.scrollTop = 0; $('#detailSheet').scrollTop = 0;
   try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) {}
   const gal = $('#gal'), dots = $('#dots');
   if (gal && dots) gal.addEventListener('scroll', () => {
@@ -1555,6 +1581,7 @@ $('#grid').onclick = e => { const c = e.target.closest('.card'); if (c) openDeta
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (S.pageStore && !h.startsWith('store-') && !S.listings.some(l => l.id === h)) closeStorePage();
+  if (!$('#detailModal').classList.contains('hidden') && !S.listings.some(l => l.id === h)) hideModal($('#detailModal'));
   if (h === 'add') showModal('#addModal');
   else if (h === 'account') openAccount();
   else if (h === 'open-store') showModal('#storeModal');
