@@ -1141,7 +1141,7 @@ function openStore(id) {
   document.body.style.overflow = '';
   if (!S.pageStore) S.homeY = window.scrollY;
   S.pageStore = id;
-  document.querySelector('main').classList.add('hidden');
+  document.querySelectorAll('main, body > .hero').forEach(x => x.classList.add('hidden'));
   box.classList.remove('hidden');
   window.scrollTo(0, 0);
   $('#spBack').onclick = closeStorePage;
@@ -1153,7 +1153,7 @@ function closeStorePage() {
   if (!S.pageStore) return;
   S.pageStore = null; S.openStore = null;
   $('#storePage').classList.add('hidden'); $('#storePage').innerHTML = '';
-  document.querySelector('main').classList.remove('hidden');
+  document.querySelectorAll('main, body > .hero').forEach(x => x.classList.remove('hidden'));
   try { if (location.hash.startsWith('#store-')) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   window.scrollTo(0, S.homeY || 0);
 }
