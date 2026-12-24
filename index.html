@@ -415,7 +415,7 @@
   }
 
   /* ===== صفحة المنتج الكاملة ===== */
-  #detailModal.full { top: var(--hdr, 60px); background: var(--sand); padding: 0; display: block; overflow-y: auto; z-index: 19; }
+  #detailModal.full { top: var(--hdr, 60px); background: var(--sand); padding: 0; display: block; overflow-y: auto; overflow-x: hidden; z-index: 19; }
   #detailModal.full .sheet { max-width: 1240px; max-height: none; overflow: visible; border-radius: 0; margin: 0 auto; padding: 0 0 48px; background: transparent;
     display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 32px; align-items: start; }
   #detailModal.full .sheet-head { grid-column: 1 / -1; grid-row: 1; padding: 16px 20px; border-bottom: 0; background: var(--sand); }
@@ -1170,6 +1170,12 @@ function openStore(id) {
   $('#shareStoreBtn').onclick = () => shareLink('#store-' + id, st.name);
   $('#addToStoreBtn').onclick = () => { if (isOwner(st)) addAsStore(); else openAccount(); };
 }
+document.addEventListener('click', e => {
+  if (!e.target.closest('#homeLink')) return;
+  const dm = $('#detailModal');
+  if (!dm.classList.contains('hidden')) hideModal(dm);
+  closeStorePage();
+}, true);
 function closeStorePage() {
   if (!S.pageStore) return;
   S.pageStore = null; S.openStore = null;
