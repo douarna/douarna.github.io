@@ -378,6 +378,41 @@
     .lang button { padding: 4px 7px; }
   }
   @media (max-width: 440px) { .brand b { display: none; } }
+
+  /* ===== صفحة المتجر الكاملة ===== */
+  .store-page { min-height: 75vh; padding-bottom: 48px; }
+  .sp-cover { position: relative; height: clamp(170px, 26vw, 360px); background: linear-gradient(135deg, var(--olive), var(--honey)); overflow: hidden; }
+  .sp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sp-back { position: absolute; top: 14px; inset-inline-start: 14px; border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; font-size: 14px; background: rgba(255,255,255,.92); color: var(--olive-dark); cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .sp-back:hover { background: #fff; }
+  .sp-head { display: flex; gap: 22px; align-items: flex-end; flex-wrap: wrap; margin-top: -64px; position: relative; }
+  .sp-head > .logo { width: 140px; height: 140px; font-size: 52px; border-width: 5px; }
+  .sp-head > .logo img { width: 100%; height: 100%; object-fit: cover; }
+  .sp-info { flex: 1 1 260px; min-width: 0; padding-bottom: 4px; }
+  .sp-info h1 { margin: 0 0 4px; font-size: clamp(24px, 3vw, 36px); color: var(--olive-dark); line-height: 1.25; }
+  .sp-actions { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 6px; }
+  .sp-actions .btn { width: auto; margin: 0; }
+  .sp-body { display: grid; grid-template-columns: 300px 1fr; gap: 28px; margin-top: 28px; align-items: start; }
+  .sp-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 90px; }
+  .sp-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+  .sp-card h3 { margin: 0 0 8px; font-size: 17px; color: var(--olive-dark); }
+  .sp-card .desc { margin: 0; white-space: pre-line; }
+  .sp-facts { display: grid; gap: 8px; color: var(--muted); font-size: 15px; }
+  .sp-side .owner-box { margin: 0; }
+  .sp-title { margin: 0 0 14px; font-size: 22px; color: var(--olive-dark); }
+  .sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+  @media (max-width: 900px) {
+    .sp-body { grid-template-columns: 1fr; }
+    .sp-side { position: static; order: 2; }
+    .sp-main { order: 1; }
+  }
+  @media (max-width: 560px) {
+    .sp-head { margin-top: -48px; gap: 12px; }
+    .sp-head > .logo { width: 100px; height: 100px; font-size: 38px; }
+    .sp-actions { width: 100%; }
+    .sp-actions .btn { flex: 1 1 auto; justify-content: center; }
+    .sp-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -422,6 +457,7 @@
   </div>
 </section>
 
+<div id="storePage" class="store-page hidden"></div>
 <main class="wrap">
   <div id="demoNote" class="demo-note hidden" data-t="demo">وضع تجريبي: الإعلانات المعروضة أمثلة فقط. اربط المنصة بـ Google Sheets لتظهر الإعلانات الحقيقية.</div>
   <section class="founder hidden" id="founderBox"></section>
@@ -1074,28 +1110,52 @@ function openStore(id) {
   const items = storeItems(st).sort((a, b) => (b.featured - a.featured) || String(b.date).localeCompare(String(a.date)));
   const r = items.length ? sellerRating(items[0]) : { avg: 0, n: 0 };
   const waText = encodeURIComponent(t('waMsg')(st.name));
-  $('#detailSheet').innerHTML =
-    '<div class="sheet-head"><h2>🏪 ' + esc(st.name) + '</h2><button class="x" data-close aria-label="close">×</button></div>' +
-    '<div class="cover">' + (st.cover ? '<img src="' + esc(photoUrl(st.cover)) + '" alt="">' : '') + '</div>' +
-    '<div class="store-head">' + logoHtml(st) + '<div>' +
-      '<h1 class="d-title" style="margin:0">' + esc(st.name) + '</h1>' +
-      '<div class="meta">' + esc(lbl(STYPES, st.stype)) + ' · 📍 ' + esc(st.city) + ' <span class="badge-s">' + esc(t('storeBadge')) + '</span>' + (st.founder ? ' <span class="badge-f">' + esc(t('founder')) + '</span>' : '') + '</div>' +
-      (r.n ? '<div class="meta"><span class="stars">' + starStr(r.avg) + '</span> ' + r.avg.toFixed(1) + ' · ' + esc(t('reviewsN')(r.n)) + '</div>' : '') +
-    '</div></div>' +
-    '<div class="pad">' +
-      (st.about ? '<p class="desc">' + esc(st.about) + '</p>' : '') +
-      '<div class="row"><a class="btn btn-wa" href="https://wa.me/' + esc(st.phone) + '?text=' + waText + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a></div>' +
-      '<div class="row"><a class="btn btn-ghost" href="tel:+' + esc(st.phone) + '">📞 ' + esc(t('call')) + '</a><button class="btn btn-ghost" id="shareStoreBtn">🔗 ' + esc(t('share')) + '</button></div>' +
-      (isOwner(st) ? '<div class="owner-box"><span>' + esc(t('aWelcome')) + '</span><button type="button" class="btn btn-olive" id="addToStoreBtn">＋ ' + esc(t('addToStore')) + '</button></div>'
-        : '<div class="owner-box"><span>' + esc(t('ownerQ')) + '</span><button type="button" class="btn btn-ghost" id="addToStoreBtn">🔐 ' + esc(t('ownerLogin')) + '</button></div>') +
-      '<h4 style="margin:18px 0 0">' + esc(t('storeProducts')) + ' (' + items.length + ')</h4>' +
-      (items.length ? '<div class="store-grid">' + items.map(cardHtml).join('') + '</div>' : '<p class="meta" style="text-align:center;padding:24px 0">' + esc({ar:'سيضيف البائع منتوجاته قريباً.',fr:'Le vendeur ajoutera bientôt ses produits.',en:'The seller will add products soon.'}[S.lang] || '') + '</p>') +
+  const box = $('#storePage');
+  const L3 = (ar, fr, en) => ({ ar, fr, en }[S.lang] || ar);
+  box.innerHTML =
+    '<div class="sp-cover">' + (st.cover ? '<img src="' + esc(photoUrl(st.cover)) + '" alt="">' : '') +
+      '<button type="button" class="sp-back" id="spBack">' + (S.lang === 'ar' ? '→ ' : '← ') + esc(L3('رجوع إلى الرئيسية', 'Retour', 'Back')) + '</button></div>' +
+    '<div class="wrap">' +
+      '<div class="sp-head">' + logoHtml(st) +
+        '<div class="sp-info"><h1>' + esc(st.name) + '</h1>' +
+          '<div class="meta">' + esc(lbl(STYPES, st.stype)) + ' · 📍 ' + esc(st.city) + ' <span class="badge-s">' + esc(t('storeBadge')) + '</span>' + (st.founder ? ' <span class="badge-f">' + esc(t('founder')) + '</span>' : '') + '</div>' +
+          (r.n ? '<div class="meta"><span class="stars">' + starStr(r.avg) + '</span> ' + r.avg.toFixed(1) + ' · ' + esc(t('reviewsN')(r.n)) + '</div>' : '') +
+        '</div>' +
+        '<div class="sp-actions"><a class="btn btn-wa" href="https://wa.me/' + esc(st.phone) + '?text=' + waText + '" target="_blank" rel="noopener">' + esc(t('wa')) + '</a>' +
+          '<a class="btn btn-ghost" href="tel:+' + esc(st.phone) + '">📞 ' + esc(t('call')) + '</a>' +
+          '<button class="btn btn-ghost" id="shareStoreBtn">🔗 ' + esc(t('share')) + '</button></div>' +
+      '</div>' +
+      '<div class="sp-body">' +
+        '<aside class="sp-side">' +
+          (st.about ? '<div class="sp-card"><h3>' + esc(L3('عن المتجر', 'À propos', 'About')) + '</h3><p class="desc">' + esc(st.about) + '</p></div>' : '') +
+          '<div class="sp-card sp-facts"><div>📍 ' + esc(st.city) + '</div><div>🛒 ' + items.length + ' ' + esc(L3('منتوج', 'produits', 'products')) + '</div><div>💬 ' + esc(L3('تواصل مباشر مع البائع، بدون وسيط', 'Contact direct avec le vendeur', 'Direct contact with the seller')) + '</div></div>' +
+          (isOwner(st) ? '<div class="owner-box"><span>' + esc(t('aWelcome')) + '</span><button type="button" class="btn btn-olive" id="addToStoreBtn">＋ ' + esc(t('addToStore')) + '</button></div>'
+            : '<div class="owner-box"><span>' + esc(t('ownerQ')) + '</span><button type="button" class="btn btn-ghost" id="addToStoreBtn">🔐 ' + esc(t('ownerLogin')) + '</button></div>') +
+        '</aside>' +
+        '<section class="sp-main"><h2 class="sp-title">' + esc(t('storeProducts')) + ' (' + items.length + ')</h2>' +
+          (items.length ? '<div class="grid sp-grid">' + items.map(cardHtml).join('') + '</div>' : '<p class="meta" style="text-align:center;padding:40px 0">' + esc(L3('سيضيف البائع منتوجاته قريباً.', 'Le vendeur ajoutera bientôt ses produits.', 'The seller will add products soon.')) + '</p>') +
+        '</section>' +
+      '</div>' +
     '</div>';
-  showModal('#detailModal');
-  $('#detailSheet').scrollTop = 0;
+  document.querySelectorAll('.modal:not(.hidden)').forEach(m => m.classList.add('hidden'));
+  document.body.style.overflow = '';
+  if (!S.pageStore) S.homeY = window.scrollY;
+  S.pageStore = id;
+  document.querySelector('main').classList.add('hidden');
+  box.classList.remove('hidden');
+  window.scrollTo(0, 0);
+  $('#spBack').onclick = closeStorePage;
   try { if (location.hash !== '#store-' + id) history.replaceState(null, '', '#store-' + id); } catch (e) {}
   $('#shareStoreBtn').onclick = () => shareLink('#store-' + id, st.name);
-  $('#addToStoreBtn').onclick = () => { hideModal($('#detailModal')); if (isOwner(st)) addAsStore(); else openAccount(); };
+  $('#addToStoreBtn').onclick = () => { if (isOwner(st)) addAsStore(); else openAccount(); };
+}
+function closeStorePage() {
+  if (!S.pageStore) return;
+  S.pageStore = null; S.openStore = null;
+  $('#storePage').classList.add('hidden'); $('#storePage').innerHTML = '';
+  document.querySelector('main').classList.remove('hidden');
+  try { if (location.hash.startsWith('#store-')) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  window.scrollTo(0, S.homeY || 0);
 }
 
 /* ---------- الفيديو ---------- */
@@ -1193,6 +1253,7 @@ function hideModal(m) {
   m.classList.add('hidden');
   if (!document.querySelector('.modal:not(.hidden)')) document.body.style.overflow = '';
   if (m.id === 'detailModal' || m.id === 'addModal' || m.id === 'storeModal' || m.id === 'accModal') { S.openId = null; S.openStore = null; try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  if (S.pageStore) { S.openStore = S.pageStore; try { history.replaceState(null, '', '#store-' + S.pageStore); } catch (e) {} }
 }
 document.addEventListener('click', e => {
   if (e.target.matches('[data-close]')) hideModal(e.target.closest('.modal'));
@@ -1493,6 +1554,7 @@ $('#sort').onchange = e => { S.sort = e.target.value; renderGrid(); };
 $('#grid').onclick = e => { const c = e.target.closest('.card'); if (c) openDetail(c.dataset.id); };
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
+  if (S.pageStore && !h.startsWith('store-') && !S.listings.some(l => l.id === h)) closeStorePage();
   if (h === 'add') showModal('#addModal');
   else if (h === 'account') openAccount();
   else if (h === 'open-store') showModal('#storeModal');
